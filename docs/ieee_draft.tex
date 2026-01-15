@@ -1,0 +1,86 @@
+% IEEEtran draft generated from docs/TA_EVIDENCE.md
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{graphicx}
+\title{Security Analysis and Demonstration: "Vulnerable Shop" Web Application (TA Case Study)}
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{University / Institution \\ email@example.edu}
+}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper documents a reproducible security analysis performed on a deliberately vulnerable PHP web application "Vulnerable Shop" used for teaching and demonstration. We describe identified vulnerabilities (SQL Injection and reflected/DOM Cross-Site Scripting), the tooling and commands used to confirm them (sqlmap, XSStrike), ethical safeguards, and proposed mitigations. All sensitive outputs are redacted and the experimental instance was isolated on a local network.
+\end{abstract}
+
+\section{Introduction}
+Web application security education benefits from realistic, intentionally vulnerable targets. In this case study we analyze a small PHP/MySQL application with the goal of documenting exploitable weaknesses, capturing evidence for teaching, and proposing remediation steps appropriate for a production deployment. We avoid publishing sensitive user data and follow responsible disclosure and redaction practices.
+
+\section{Threat Model and Scope}
+The target is a local development instance with document root \texttt{public/}. Attacker capabilities are limited to network access within the local network. We focus on two classes of vulnerabilities: SQL Injection (server‑side injection targeting database queries) and Cross‑Site Scripting (reflected and DOM-based). We do not exploit or publish real user data.
+
+\section{Methodology}
+The analysis used automated and manual techniques. Automated SQLi testing used \texttt{sqlmap} against \texttt{product\_detail.php?id=...}. XSS discovery used \texttt{XSStrike} and manual payload verification in a browser. All experiments were run against an isolated lab instance; outputs containing sensitive data were stored locally on the analyst's VM and redacted before inclusion in artifacts.
+
+\subsection{Key commands}
+The commands below are examples used during testing (URLs shown are local/network examples). They are non-destructive when used with care; the operator must avoid dumping sensitive columns unless authorized.
+\begin{lstlisting}
+sqlmap -u "http://192.168.1.15:8000/product_detail.php?id=1" -p id --batch -D vulnerable_shop --tables
+
+sqlmap -u "http://192.168.1.15:8000/product_detail.php?id=1" -p id --batch -D vulnerable_shop -T users --columns
+
+python xsstrike.py -u "http://192.168.1.15:8000/product_detail.php?id=1" -p id
+python xsstrike.py -u "http://192.168.1.15:8000/?message=INJECTTEST_2025"
+
+# Non-destructive XSS proofs (open in browser):
+http://192.168.1.15:8000/?message=INJECTTEST_2025
+http://192.168.1.15:8000/?message=%3Csvg%20onload%3D%22document.title%3D'XSS_SVG'%22%3E%3C/svg%3E
+\end{lstlisting}
+
+\section{Findings}
+\subsection{SQL Injection}
+An injectable parameter was identified at \texttt{product\_detail.php?id=...}. Automated testing with \texttt{sqlmap} enumerated the database and revealed the presence of a \texttt{users} table among others. For teaching purposes a limited dump of non-sensitive columns was performed with consent.
+
+\subsection{Cross-Site Scripting}
+Reflected/DOM XSS was identified in the application. The site echoes a \texttt{?message=} GET parameter through a helper \texttt{displayData()} call used in headers. Client-side sinks were also present (e.g., \texttt{innerHTML} assignments in \texttt{public/assets/js/script.js}). XSStrike reported many event-handler payloads; manual verification triggered DOM effects (document title change and DOM text append), confirming exploitability.
+
+\section{Ethical and Legal Considerations}
+This work follows responsible disclosure and research ethics:
+\begin{itemize}
+  \item The target is an intentionally vulnerable lab instance; no real user accounts were targeted for publication.
+  \item Sensitive outputs (emails, password hashes, PII) are redacted in any artifacts. Raw dumps remain on the analyst's private VM and are not published.
+  \item Any further public release of datasets requires explicit consent or synthetic redaction.
+  \item University/institutional IRB or supervisor approval should be sought if publication will use real user data or involve broader impact.
+\end{itemize}
+
+\section{Mitigation Recommendations}
+We recommend the following prioritized mitigations:
+\begin{enumerate}
+  \item Use parameterized queries / prepared statements for all database access (eliminate string concatenation in SQL).
+  \item Sanitize and escape output (e.g., \texttt{htmlspecialchars} in PHP) and prefer \texttt{textContent} over \texttt{innerHTML} on the client.
+  \item Apply a Content Security Policy (CSP) to reduce the impact of injected scripts.
+  \item Limit exposure by running the app on private networks only during demos and rotating any credentials used in the lab.
+  \item Add rate limiting and monitoring to detect automated scan activity.
+\end{enumerate}
+
+\section{Reproducibility and Artifacts}
+Artifacts used for this study (commands, screenshots, redacted outputs) are stored privately and can be packaged as a supplementary ZIP for reviewers. Example artifact handling guidelines are provided in the repository's documentation. Raw sqlmap output paths (on the analyst VM) are not included in public submissions without redaction.
+
+\section{Conclusion}
+This case study demonstrates two high‑impact web application vulnerabilities in a small PHP application and outlines practical remediation steps suitable for teaching and for producers of secure web applications. The intentionally vulnerable nature of the repository makes it a useful teaching aid — but any public dissemination must respect ethical and legal constraints.
+
+\section*{Acknowledgment}
+The authors thank the tooling authors of \texttt{sqlmap} and \texttt{XSStrike} for useful research tools.
+
+\begin{thebibliography}{1}
+\bibitem{sqlmap}
+sqlmap project -- automatic SQL injection and database takeover tool. \url{http://sqlmap.org}
+
+\bibitem{xsstrike}
+XSStrike -- XSS detection suite. \url{https://github.com/s0md3v/XSStrike}
+
+\end{thebibliography}
+\end{document}

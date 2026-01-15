@@ -1,0 +1,56 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDE Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PHP
+php_errors.log
+*.log
+
+# Configuration (sensitive)
+includes/config.php
+public/includes/config.php
+
+# Upload files (may contain test data)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Backup files
+*.backup
+*.bak
+*.old
+
+# Temporary files
+*.tmp
+tmp/
+temp/
+
+# Dependencies
+vendor/
+node_modules/
+
+# Test results
+load-tests/results/*.csv
+load-tests/results/*.json
+!load-tests/results/.gitkeep
+
+# Database exports (may contain sensitive data)
+*.sql.gz
+*.sql.zip
+
+# Environment files
+.env
+.env.local
+
+# Session files
+sessions/
+
+# Cache
+cache/
+*.cache
