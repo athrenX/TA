@@ -294,7 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="card-body">
                             <div class="d-grid gap-2">
-                                <a href="order_detail.php?id=<?php echo $order_id; ?>" class="btn btn-outline-primary">
+                                <a href="order_detail.php?id=<?php echo htmlentities($order_id, ENT_QUOTES); ?>" class="btn btn-outline-primary">
                                     <i class="fas fa-eye me-2"></i>View Full Details
                                 </a>
                                 <button onclick="printOrder()" class="btn btn-outline-info">
@@ -335,7 +335,7 @@ document.querySelector('form').addEventListener('submit', function(e) {
 
     const formData = new FormData(this);
     formData.append('action', 'update_status');
-    formData.append('order_id', '<?php echo $order_id; ?>');
+    formData.append('order_id', '<?php echo htmlentities($order_id, ENT_QUOTES); ?>');
 
     const updateBtn = document.getElementById('updateBtn');
     const originalText = updateBtn.innerHTML;
